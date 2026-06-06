@@ -1,5 +1,8 @@
 const TelegramBot = require('node-telegram-bot-api');
 const db = require('./db');
+const QRCode = require('qrcode');
+const puppeteer = require('puppeteer');
+const fs = require('fs');
 
 const token = '8884568281:AAFVN0Y-e4UjTuFaZqXiZqTcejbDsF6rjAY';
 
@@ -129,5 +132,80 @@ bot.onText(/\/deleteItem (.+)/, (msg, match) => {
 
         }
     );
+
+});
+
+bot.onText(/^!qr (.+)$/, async (msg, match) => {
+
+    const text = match[1];
+
+    try {
+
+        const fileName = 'qr.png';
+
+        await QRCode.toFile(
+            fileName,
+            text
+        );
+
+        await bot.sendPhoto(
+            msg.chat.id,
+            fileName
+        );
+
+    } catch (error) {
+
+        console.log(error);
+
+        bot.sendMessage(
+            msg.chat.id,
+            'Ошибка'
+        );
+    }
+
+});
+
+bot.onText(/^!webscr (.+)$/, async (msg, match) => {
+
+    const url = match[1];
+
+    try {
+
+        const browser = await puppeteer.launch({
+            headless: true
+        });
+
+        const page = await browser.newPage();
+
+        await page.goto(
+            url,
+            {
+                waitUntil: 'networkidle2'
+            }
+        );
+
+        const fileName = 'screenshot.png';
+
+        await page.screenshot({
+            path: fileName,
+            fullPage: true
+        });
+
+        await browser.close();
+
+        await bot.sendPhoto(
+            msg.chat.id,
+            fileName
+        );
+
+    } catch (error) {
+
+        console.log(error);
+
+        bot.sendMessage(
+            msg.chat.id,
+            'Ошибка'
+        );
+    }
 
 });
