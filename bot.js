@@ -3,11 +3,33 @@ const db = require('./db');
 const QRCode = require('qrcode');
 const puppeteer = require('puppeteer');
 const fs = require('fs');
+const cron = require('node-cron');
 
 const token = '8884568281:AAFVN0Y-e4UjTuFaZqXiZqTcejbDsF6rjAY';
 
 const bot = new TelegramBot(token, {
     polling: true
+});
+
+bot.on('message', (msg) => {
+
+    const userId = msg.chat.id;
+
+    db.query(
+        `INSERT INTO users(id, lastMessage)
+         VALUES(?, NOW())
+         ON DUPLICATE KEY UPDATE
+         lastMessage = NOW()`,
+        [userId],
+        (err) => {
+
+            if (err) {
+                console.log(err);
+            }
+
+        }
+    );
+
 });
 
 bot.onText(/\/start/, (msg) => {
@@ -209,3 +231,55 @@ bot.onText(/^!webscr (.+)$/, async (msg, match) => {
     }
 
 });
+
+cron.schedule(
+    '0 13 * * *',
+    () => {
+
+        console.log('Проверка пользователей');
+
+        db.query(
+            `
+            SELECT *
+            FROM users
+            WHERE lastMessage < DATE_SUB(NOW(), INTERVAL 2 DAY)
+            `,
+            (err, users) => {
+
+                if (err) {
+                    console.log(err);
+                    return;
+                }
+
+                console.log(users);
+
+                for (const user of users) {
+
+                    db.query(
+                        'SELECT * FROM items ORDER BY RAND() LIMIT 1',
+                        (err, rows) => {
+
+                            if (err || rows.length === 0) {
+                                return;
+                            }
+
+                            const item = rows[0];
+
+                            bot.sendMessage(
+                                user.id,
+                                `(${item.id}) - ${item.name}: ${item.desc}`
+                            );
+
+                        }
+                    );
+
+                }
+
+            }
+        );
+
+    },
+    {
+        timezone: 'Europe/Moscow'
+    }
+);
