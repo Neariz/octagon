@@ -1,9 +1,9 @@
 {
-  "name": "octagon",
+  "name": "octagon-server",
   "version": "1.0.0",
   "description": "",
   "license": "ISC",
-  "author": "DyadyaevYaroslav",
+  "author": "MatiukhinTimur",
   "type": "commonjs",
   "main": "bot.js",
   "scripts": {

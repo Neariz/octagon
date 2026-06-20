@@ -95,7 +95,7 @@ bot.onText(/\/start/, async (msg) => {
 
     bot.sendMessage(
         chatId,
-        'Добро пожаловать в систему Октагон',
+        'Добро пожаловать в Октагон!',
         getMainMenu(user.role === 1)
     );
 });
@@ -132,7 +132,7 @@ bot.onText(/ Обратная связь/, async (msg) => {
         await user.save();
     }
 
-    bot.sendMessage(chatId, 'Опишите проблему или отправьте файл', getCancelKeyboard());
+    bot.sendMessage(chatId, 'Опишите проблему (можно отправить файл)', getCancelKeyboard());
 });
 
 bot.onText(/ Посмотреть заявки/, async (msg) => {
@@ -194,7 +194,7 @@ bot.on('message', async (msg) => {
         });
 
         if (!faqList.length) {
-            return bot.sendMessage(chatId, 'Пусто в разделе');
+            return bot.sendMessage(chatId, 'Пусто');
         }
 
         const keyboard = faqList.map(q => [{ text: q.question }]);
